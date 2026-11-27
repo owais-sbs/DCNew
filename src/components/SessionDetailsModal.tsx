@@ -265,6 +265,8 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({
       const response = await axiosInstance.post("/Class/MarkAttendance", null, { params: payload });
       if (response.data?.IsSuccess) {
         fetchSessionStudents();
+      } else {
+        alert(response.data?.Message || "Attendance was not saved.");
       }
     } catch (err) {
       console.error("Error marking attendance", err);
@@ -311,10 +313,20 @@ console.log(formattedSessionDate)
       const response = await axiosInstance.post(`/Class/EnrollStudentToClassInBulk`, selectedToEnroll, {
         params: { sessionId: numericSessionId },
       });
+      const payload = response.data?.Data;
+      const added = Number(payload?.Added ?? 0);
+      const reactivated = Number(payload?.Reactivated ?? 0);
+      const message = payload?.Message ?? response.data?.Message ?? "";
       if (response.data?.IsSuccess) {
+        if (added + reactivated === 0) {
+          alert(message || "No new enrollments were saved.");
+          return;
+        }
         setShowEnrollModal(false);
         setSelectedToEnroll([]);
         fetchSessionStudents();
+      } else {
+        alert(message || "Failed to enroll students");
       }
     } catch (err) {
       console.error("Error enrolling students", err);

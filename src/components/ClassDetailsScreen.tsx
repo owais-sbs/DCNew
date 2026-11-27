@@ -1645,16 +1645,24 @@ function EnrollStudentsModal({
       }
     );
 
+    const payload = response.data?.Data;
+    const message = payload?.Message ?? response.data?.Message ?? "";
+    const added = Number(payload?.Added ?? 0);
+    const reactivated = Number(payload?.Reactivated ?? 0);
+
     if (response.data?.IsSuccess) {
-      // Check the internal message for "Session not found" even if HTTP is 200
-      if (response.data.Data.Message.includes("Session not found")) {
-         Swal.fire("Error", response.data.Data.Message, "error");
-      } else {
-         Swal.fire("Success", "Students enrolled successfully", "success");
-         onSuccess();
+      if (message.includes("Session not found") || message.includes("Class not found")) {
+        Swal.fire("Error", message, "error");
+        return;
       }
+      if (added + reactivated === 0) {
+        Swal.fire("Notice", message || "No new enrollments were saved.", "info");
+        return;
+      }
+      Swal.fire("Success", message || "Students enrolled successfully", "success");
+      onSuccess();
     } else {
-      Swal.fire("Error", response.data?.Message || "Enrollment failed", "error");
+      Swal.fire("Error", message || "Enrollment failed", "error");
     }
   } catch (err) {
     console.error("Enrollment error:", err);

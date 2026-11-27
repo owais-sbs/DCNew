@@ -6,8 +6,8 @@ const axiosInstance = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL ||
     (import.meta.env.DEV
-      ? "http://localhost:5000/api"
-      : "https://dc.nuzum.tech/api"),
+      ? "http://localhost:5249/api"
+      : "https://api.dcedu.ie/api"),
 
   timeout: 1000000, // Optional timeout setting d    m
   headers: {

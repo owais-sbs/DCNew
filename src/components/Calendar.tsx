@@ -6,6 +6,7 @@ import TeacherCalendar from "./TeacherCalendar"
 import ClassesCalendar from "./ClassesCalendar"
 import AddStudentForm from "./AddStudentForm"
 import axiosInstance from './axiosInstance';
+import { toLocalDateString } from "../utils/localDate";
 
 // --- TYPE DEFINITIONS ---
 type Event = {
@@ -45,7 +46,7 @@ const hours = [
 ]
 
 // --- HELPERS ---
-const getApiDateString = (date: Date): string => date.toISOString().split('T')[0];
+const getApiDateString = (date: Date): string => toLocalDateString(date);
 
 const getEventTime = (isoString: string): string => {
   const date = new Date(isoString);
@@ -82,7 +83,7 @@ const eventsByDate = (events: Event[]) => {
   events.forEach(ev => {
     if (!ev.isoStart) return;
     const d = new Date(ev.isoStart);
-    const key = d.toISOString().split('T')[0];
+    const key = toLocalDateString(d);
     if (!map[key]) map[key] = [];
     map[key].push(ev);
   });
@@ -725,9 +726,9 @@ export default function Calendar({ showTeacher = false }: { showTeacher?: boolea
                 {events.map((ev, idx) => {
                   if (!ev.isoStart) return null;
                   const evDate = new Date(ev.isoStart);
-                  const dayKey = evDate.toISOString().split('T')[0];
+                  const dayKey = toLocalDateString(evDate);
                   // find index within weekDates
-                  const dayIndex = weekDates.findIndex(d => d.toISOString().split('T')[0] === dayKey);
+                  const dayIndex = weekDates.findIndex(d => toLocalDateString(d) === dayKey);
                   if (dayIndex === -1) return null;
 
                   const [startHour, startMinute] = ev.start.split(":").map(Number)
@@ -805,7 +806,7 @@ export default function Calendar({ showTeacher = false }: { showTeacher?: boolea
 
             <div className="grid grid-cols-7 gap-2">
               {monthMatrix.map((cellDate) => {
-                const key = cellDate.toISOString().split('T')[0];
+                const key = toLocalDateString(cellDate);
                 const isCurrentMonth = cellDate.getMonth() === currentDate.getMonth();
                 const cellEvents = (eventsMap[key] || []).sort((a,b) => a.start.localeCompare(b.start));
                 
