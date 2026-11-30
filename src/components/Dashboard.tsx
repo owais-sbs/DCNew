@@ -34,6 +34,7 @@ import {
 } from "lucide-react"
 import axiosInstance from "./axiosInstance"
 import SessionDetailsModal from "./SessionDetailsModal"
+import { schoolTodayString, toLocalDateString } from "../utils/localDate"
 
 /**
  * Dashboard.tsx
@@ -247,9 +248,7 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null)
 
   // date state for "Today" + date picker
-  const [currentDate, setCurrentDate] = useState<string>(() => {
-    return toLocalDateString(new Date()) // yyyy-mm-dd
-  })
+  const [currentDate, setCurrentDate] = useState<string>(() => schoolTodayString())
   // datepicker dropdown open
   const [dateOpen, setDateOpen] = useState(false)
   // Add lesson modal
@@ -260,10 +259,7 @@ export default function Dashboard() {
   const [isRangeFilterActive, setIsRangeFilterActive] = useState(false)
   
 
-  const isToday = (date: string) => {
-  const today = toLocalDateString(new Date());
-  return date === today;
-};
+  const isToday = (date: string) => date === schoolTodayString();
 
 
   // This useEffect will now work correctly
@@ -347,14 +343,6 @@ export default function Dashboard() {
       return iso
     }
   }
-
-  function toLocalDateString(date: Date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-  return `${year}-${month}-${day}`
-}
-
 
 const selectedLesson = lessons.find(l => l.id === selected) || null
 console.log("This is the selected lesson",selectedLesson)
@@ -495,7 +483,7 @@ setCurrentDate(toLocalDateString(d))
                         })()}
                       </div>
                       <div className="flex justify-center">
-                        <button onClick={() => { const today = new Date(); setCurrentDate(toLocalDateString(today)); setDateOpen(false) }} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Today</button>
+                        <button onClick={() => { setCurrentDate(schoolTodayString()); setDateOpen(false) }} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Today</button>
                       </div>
                     </div>
                   )}

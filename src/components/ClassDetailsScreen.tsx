@@ -4,6 +4,7 @@ import axiosInstance from "./axiosInstance";
 import AddStudentForm from "./AddStudentForm";
 import SessionDetailsModal from "./SessionDetailsModal";
 import Swal from "sweetalert2";
+import { schoolTodayString } from "../utils/localDate";
 import {
   Edit,
   MessageSquare,
@@ -412,16 +413,10 @@ function LessonsContent({
 
   const [scheduledId, setScheduledId] = useState<number | null>(null);
 
-  const toLocalIso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-const todayIso = toLocalIso(new Date());
-
-
   // New: from & to date states for range filter
-  const [currentDate, setCurrentDate] = useState<string>(todayIso);
-  const [fromDate, setFromDate] = useState<string>(todayIso);
-  const [toDate, setToDate] = useState<string>(todayIso);
+  const [currentDate, setCurrentDate] = useState<string>(() => schoolTodayString());
+  const [fromDate, setFromDate] = useState<string>(() => schoolTodayString());
+  const [toDate, setToDate] = useState<string>(() => schoolTodayString());
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -672,9 +667,10 @@ mapped.sort(
   <button
     onClick={() => {
       setRangeApplied(false);
-      setFromDate(todayIso);
-      setToDate(todayIso);
-      setCurrentDate(todayIso);
+      const today = schoolTodayString();
+      setFromDate(today);
+      setToDate(today);
+      setCurrentDate(today);
     }}
     className="px-4 py-1.5 border border-gray-300 rounded text-sm text-gray-600 hover:bg-gray-50"
   >

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useStudentClasses, getStudentId } from "./useStudentClasses"
 import { useAuth } from "../AuthContext"
 import axiosInstance from "../axiosInstance"
+import { schoolToday, toSchoolDateString } from "../../utils/localDate"
 
 type CalendarLesson = {
   scheduleId: number
@@ -38,7 +39,7 @@ function formatWeekRange(weekStart: Date): string {
 }
 
 function toYMD(d: Date): string {
-  return d.toISOString().slice(0, 10)
+  return toSchoolDateString(d)
 }
 
 export default function StudentCalendar() {
@@ -46,7 +47,7 @@ export default function StudentCalendar() {
   const studentId = user?.studentId ?? getStudentId()
   const { classes: enrolledClasses } = useStudentClasses(studentId || 0)
 
-  const [weekStart, setWeekStart] = useState(() => getWeekStart(new Date()))
+  const [weekStart, setWeekStart] = useState(() => getWeekStart(schoolToday()))
   const [lessons, setLessons] = useState<CalendarLesson[]>([])
   const [loading, setLoading] = useState(false)
 

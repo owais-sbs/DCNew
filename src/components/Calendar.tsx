@@ -6,7 +6,7 @@ import TeacherCalendar from "./TeacherCalendar"
 import ClassesCalendar from "./ClassesCalendar"
 import AddStudentForm from "./AddStudentForm"
 import axiosInstance from './axiosInstance';
-import { toLocalDateString } from "../utils/localDate";
+import { schoolToday, toLocalDateString } from "../utils/localDate";
 
 // --- TYPE DEFINITIONS ---
 type Event = {
@@ -94,7 +94,7 @@ const eventsByDate = (events: Event[]) => {
 export default function Calendar({ showTeacher = false }: { showTeacher?: boolean }) {
   const [tab, setTab] = useState(showTeacher ? "Teacher" : "Default")
   const [hoverId, setHoverId] = useState<string | null>(null)
-  const [currentDate, setCurrentDate] = useState(new Date())
+  const [currentDate, setCurrentDate] = useState(schoolToday)
   const [events, setEvents] = useState<Event[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [openFilter, setOpenFilter] = useState<string | null>(null)
@@ -153,7 +153,9 @@ export default function Calendar({ showTeacher = false }: { showTeacher?: boolea
 
   const fetchStudentCount = async (sessionId: number) => {
     try {
-      const res = await axiosInstance.get(`/Class/GetStudentsForSession?scheduleId=${sessionId}`);
+      const res = await axiosInstance.get(
+        `/Class/GetStudentsForSession?scheduleId=${sessionId}&date=${getApiDateString(currentDate)}`
+      );
       if (res.data?.IsSuccess) return res.data.Data.length;
       return 0;
     } catch {
@@ -348,7 +350,11 @@ export default function Calendar({ showTeacher = false }: { showTeacher?: boolea
     try {
       setIsLoadingAllStudents(true);
       const res = await axiosInstance.get("/Student/GetAll")
-      const enrollRes = selected ? await axiosInstance.get(`/Class/GetStudentsForSession?scheduleId=${selected}`) : null
+      const enrollRes = selected
+        ? await axiosInstance.get(
+            `/Class/GetStudentsForSession?scheduleId=${selected}&date=${getApiDateString(currentDate)}`
+          )
+        : null
 
       if (res.data?.IsSuccess) {
         setAllStudents(res.data.Data)
@@ -384,18 +390,32 @@ export default function Calendar({ showTeacher = false }: { showTeacher?: boolea
     const sessionId = selected
 
     try {
-      const response = await axiosInstance.post(`/Class/EnrollStudentToClassInBulk`, selectedToEnroll, { params: { sessionId }})
+      const response = await axiosInstance.post(`/Class/EnrollStudentToClassInBulk`, selectedToEnroll, {
+        params: { sessionId },
+      })
+      const payload = response.data?.Data
+      const message = payload?.Message ?? response.data?.Message ?? ""
+      const added = Number(payload?.Added ?? 0)
+      const reactivated = Number(payload?.Reactivated ?? 0)
+
       if (response.data?.IsSuccess) {
+        if (message.includes("Session not found") || message.includes("Class not found")) {
+          alert(message)
+          return
+        }
+        if (added + reactivated === 0) {
+          alert(message || "No new enrollments were saved.")
+          return
+        }
         setShowEnrollModal(false)
         setSelectedToEnroll([])
         fetchStudents()
-        // Refetch event count for the main calendar
-        const updatedEvents = events.map(ev => 
-          ev.id === selected 
-            ? { ...ev, students: ev.students + selectedToEnroll.length } 
-            : ev
-        );
-        setEvents(updatedEvents);
+        const updatedEvents = events.map(ev =>
+          ev.id === selected ? { ...ev, students: ev.students + added + reactivated } : ev
+        )
+        setEvents(updatedEvents)
+      } else {
+        alert(message || "Failed to enroll students")
       }
     } catch (err) {
       console.log("Error enrolling students", err)
@@ -414,8 +434,10 @@ export default function Calendar({ showTeacher = false }: { showTeacher?: boolea
         attendanceStatus: status
       }
       const response = await axiosInstance.post("/Class/MarkAttendance", null, { params: payload })
-      if (response.data.IsSuccess) {
+      if (response.data?.IsSuccess) {
         fetchStudents()
+      } else {
+        alert(response.data?.Message || "Attendance was not saved.")
       }
     } catch (err) {
       console.log("Error marking attendance", err)

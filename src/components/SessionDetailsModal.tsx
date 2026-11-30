@@ -200,7 +200,9 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({
     try {
       setIsLoadingAllStudents(true);
       const res = await axiosInstance.get("/Student/GetAll");
-      const enrollRes = await axiosInstance.get(`/Class/GetStudentsForSession?scheduleId=${numericSessionId}`);
+      const enrollRes = await axiosInstance.get(
+        `/Class/GetStudentsForSession?scheduleId=${numericSessionId}&date=${currentDate}`
+      );
 
       if (res.data?.IsSuccess) {
         setAllStudents(res.data.Data || []);
